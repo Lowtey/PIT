@@ -14,7 +14,8 @@ void submitAppeal(char username[]);
 void viewBulletinBoard();
 void governmentPage();
 void governmentRespondToAppeal();
-
+void rateGovernment();                      
+float computeAverageSatisfaction();
 int main() {
     bootScreen();
     accessMenu();
@@ -165,6 +166,7 @@ void citizenPage(char username[]) {
         printf("1. Submit an Appeal\n");
         printf("2. View Bulletin Board\n");
         printf("3. Logout\n");
+        printf("4. Rate Government");
         printf("Enter choice: ");
         scanf("%d", &choice);
 
@@ -177,6 +179,10 @@ void citizenPage(char username[]) {
                 break;
             case 3:
                 printf("Logging out...\n\n");
+            case 4: 
+                rateGovernment();
+                break;
+
                 return;
             default:
                 printf("Invalid choice. Try again.\n\n");
@@ -215,7 +221,37 @@ int typeofAppeal() {
     scanf("%d", &type);
     return type;
 }
+void rateGovernment() {
+    FILE *file = fopen("ratings.txt", "a");
+    if (!file) { printf("Error saving rating.\n"); return; }
 
+    int rating;
+    do {
+        printf("Rate government response (1–5): ");
+        scanf("%d", &rating);
+    } while (rating < 1 || rating > 5);
+
+    fprintf(file, "%d\n", rating);
+    fclose(file);
+    printf("Thank you for your feedback!\n\n");
+}
+float computeAverageSatisfaction() {
+ FILE *file = fopen("ratings.txt", "r");
+    if (!file) {
+        printf("No ratings yet.\n");
+        return 0;
+    }
+
+    int rating, count = 0, total = 0;
+    while (fscanf(file, "%d", &rating) == 1) {
+        total += rating;
+        count++;
+    }
+    fclose(file);
+
+    if (count == 0) return 0;
+    return (float)total / count;
+}   
 // View all appeals
 void viewBulletinBoard() {
     FILE *file = fopen("appeals.txt", "r");
@@ -239,6 +275,7 @@ void governmentPage() {
         printf("1. View Bulletin Board\n");
         printf("2. Respond to an Appeal\n");
         printf("3. Logout\n");
+        printf("4. View Ratings");
         printf("Enter choice: ");
         scanf("%d", &choice);
 
@@ -252,6 +289,9 @@ void governmentPage() {
             case 3:
                 printf("Logging out...\n\n");
                 return;
+            case 4:
+                printf("Average Satisfaction Rating: %.2f / 5\n\n", computeAverageSatisfaction());
+             break;
             default:
                 printf("Invalid choice. Try again.\n\n");
         }
